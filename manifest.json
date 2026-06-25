@@ -1,0 +1,9 @@
+{
+  "name": "春酱生成器",
+  "short_name": "春酱",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e9",
+  "theme_color": "#f5f1e9",
+  "description": "手机生成自行车、咖啡和读书小红书内容。"
+}

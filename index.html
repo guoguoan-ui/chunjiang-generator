@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="春酱生成器">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f5f1e9">
+  <link rel="manifest" href="manifest.json">
+  <title>春酱生成器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f1e9;
+      --paper: #fffdf8;
+      --ink: #231f1a;
+      --muted: #786f64;
+      --line: #ded5c8;
+      --accent: #2f6a5a;
+      --accent-dark: #1f473d;
+      --coffee: #8a513d;
+      --soft: #ebe3d6;
+      --shadow: 0 10px 28px rgba(40, 32, 24, .08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.58;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 430px);
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(14px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .today {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .hint {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mode-btn,
+    .copy-btn,
+    .primary-btn,
+    .secondary-btn {
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fffefa;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mode-btn {
+      padding: 8px 6px;
+      font-size: 14px;
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: #dfe9e4;
+      color: var(--accent-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fffefa;
+      color: var(--ink);
+      font-size: 16px;
+      padding: 12px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 106, 90, .14);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .secondary-btn {
+      min-height: 42px;
+      padding: 8px 10px;
+      color: var(--accent-dark);
+      background: #eef3ef;
+    }
+
+    .primary-btn {
+      width: calc(100% - 24px);
+      max-width: 406px;
+      min-height: 54px;
+      border: 0;
+      background: var(--accent);
+      color: white;
+      font-size: 17px;
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      box-shadow: 0 12px 30px rgba(31, 71, 61, .28);
+      z-index: 10;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .copy-btn {
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 13px;
+      color: var(--accent-dark);
+      background: #f7faf7;
+    }
+
+    .copy-btn.done {
+      color: white;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .content {
+      white-space: pre-wrap;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .titles {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 16px;
+    }
+
+    .tags {
+      color: var(--accent-dark);
+      font-weight: 650;
+    }
+
+    .image-box {
+      min-height: 128px;
+      border: 1px dashed #b9ad9f;
+      border-radius: var(--radius);
+      background: var(--soft);
+      padding: 12px;
+    }
+
+    .image-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--coffee);
+      font-size: 14px;
+    }
+
+    .output-empty {
+      padding: 18px 12px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (min-width: 431px) {
+      body {
+        background:
+          linear-gradient(90deg, rgba(245, 241, 233, 1), rgba(245, 241, 233, .72)),
+          var(--bg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar">
+      <div>
+        <h1>春酱生成器</h1>
+        <p class="hint">手机直接生成文案、书单和图片提示词</p>
+      </div>
+      <div class="today" id="today"></div>
+    </section>
+
+    <section class="card">
+      <h2>选择类型</h2>
+      <div class="mode-grid" role="group" aria-label="生成类型">
+        <button class="mode-btn active" data-mode="bike">自行车</button>
+        <button class="mode-btn" data-mode="coffee">咖啡</button>
+        <button class="mode-btn" data-mode="book">读书</button>
+      </div>
+      <div class="quick-row">
+        <button class="secondary-btn" id="daily-btn">今日推荐</button>
+        <button class="secondary-btn" id="clear-btn">清空输入</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="form-grid">
+        <label>
+          主题 / 书名
+          <input id="topic" value="通勤自行车怎么配" placeholder="例如：折叠车通勤怎么选 / 手冲咖啡新手入门 / 原子习惯">
+        </label>
+        <label>
+          角度补充
+          <textarea id="angle" placeholder="可选：预算有限、适合新手、女生通勤、居家咖啡、推荐给内容创作者等"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section id="output" class="output-empty">点下面的“生成内容”，这里会出现标题、正文、话题和图片提示词。</section>
+
+    <button id="generate-btn" class="primary-btn">生成内容</button>
+  </main>
+
+  <script>
+    const state = {
+      mode: 'bike',
+      daily: {
+        bike: ['折叠车通勤怎么选', '通勤车灯怎么配', '新手骑行装备清单', '雨天骑车怎么保护车', '城市通勤前包怎么选'],
+        coffee: ['手冲咖啡新手入门', '咖啡粉水比怎么定', '手冲壶有必要买吗', '电子秤为什么重要', '咖啡豆怎么保存'],
+        book: ['原子习惯', '深度工作', '纳瓦尔宝典', '被讨厌的勇气', '掌控习惯']
+      }
+    };
+
+    const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+    const topicInput = document.getElementById('topic');
+    const angleInput = document.getElementById('angle');
+    const output = document.getElementById('output');
+    const today = document.getElementById('today');
+
+    today.textContent = new Intl.DateTimeFormat('zh-CN', {
+      month: '2-digit',
+      day: '2-digit',
+      weekday: 'short'
+    }).format(new Date());
+
+    function dayIndex(list) {
+      const start = new Date(new Date().getFullYear(), 0, 0);
+      const diff = new Date() - start;
+      const day = Math.floor(diff / 86400000);
+      return day % list.length;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      modeButtons.forEach((button) => button.classList.toggle('active', button.dataset.mode === mode));
+      const defaults = {
+        bike: '通勤自行车怎么配',
+        coffee: '手冲咖啡新手入门',
+        book: '原子习惯'
+      };
+      topicInput.value = defaults[mode];
+      angleInput.value = '';
+      saveDraft();
+      generate();
+    }
+
+    modeButtons.forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.mode));
+    });
+
+    document.getElementById('daily-btn').addEventListener('click', () => {
+      const list = state.daily[state.mode];
+      topicInput.value = list[dayIndex(list)];
+      angleInput.value = state.mode === 'book' ? '适合早上读，提炼成可发小红书的重点文案' : '更专业一点，适合小红书安利和教程';
+      saveDraft();
+      generate();
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      topicInput.value = '';
+      angleInput.value = '';
+      saveDraft();
+      output.className = 'output-empty';
+      output.textContent = '点下面的“生成内容”，这里会出现标题、正文、话题和图片提示词。';
+    });
+
+    function clean(value, fallback) {
+      return value.trim() || fallback;
+    }
+
+    function bikeCopy(topic, angle) {
+      const focus = angle ? `这篇可以更偏向：${angle}。` : '这篇适合写给刚开始城市骑行、想把通勤变轻松的人。';
+      return {
+        titles: [`${topic}，新手先看这几点`, `自行车通勤别乱买，先搞懂${topic}`, `我的${topic}实用清单`],
+        body: `${topic}这件事，很多人一开始容易只看外观，或者只看别人推荐哪一款。
+
+但如果是日常通勤，更重要的是看它能不能稳定解决你的真实问题。
+
+先看使用场景。每天骑 3-8 公里，重点不是速度，而是舒适、好停、好维护。车架尺寸、坐垫高度、刹车手感、轮胎宽度，都会影响你愿不愿意每天骑。
+
+再看收纳需求。如果经常进地铁、进电梯、放办公室，折叠体积和折叠速度就很重要。如果只是楼下到公司，前包、车篮、车灯、锁，反而比“车有多高级”更影响体验。
+
+第三看安全配置。头盔、前后灯、反光件、刹车状态，这些不是装饰。城市路况复杂，让别人更早看到你，本身就是一种安全感。
+
+第四看维护成本。新手不一定要追求专业配置，但要知道轮胎多久打气、链条什么时候清洁、雨天骑完怎么擦车。能维护，才会真的常用。
+
+${focus}
+
+我的建议是：先从“每天会不会用”出发，而不是从“看起来够不够厉害”出发。
+
+通勤车最好的状态，是你不用说服自己出门，它已经自然变成生活的一部分。`,
+        tags: '#骑行通勤 #城市骑行 #自行车通勤 #骑行装备 #通勤好物 #折叠车 #骑行新手 #生活方式 #春酱安利',
+        image: `真实手机摄影风格，小红书4:5竖图。主题：${topic}。城市住宅楼门口或安静人行道，一辆实用城市通勤自行车，旁边有头盔、前包/车篮、车灯、水壶、车锁等日常装备。自然晨光，真实生活质感，适合安利/教程封面。不要文字，不要品牌logo，不要假塑料质感，不要3D渲染，不要过度摆拍。`
+      };
+    }
+
+    function coffeeCopy(topic, angle) {
+      const focus = angle ? `如果要更贴近这篇角度，可以重点写：${angle}。` : '这篇适合写给想在家稳定做好一杯咖啡的新手。';
+      return {
+        titles: [`${topic}，新手别先乱买`, `在家做咖啡，先搞懂${topic}`, `${topic}的几个实用建议`],
+        body: `${topic}其实不是玄学，也不是一定要买很多器具才做得好。
+
+新手最容易踩的坑，是一边换豆子，一边换工具，一边换参数，最后完全不知道是哪一步影响了味道。
+
+更稳的做法，是先固定一套基础流程。
+
+第一，固定粉水比。可以先从 1:15 左右开始，也就是 15g 咖啡粉，对应 225g 左右的水。先不用追求完美，但要让每一次有记录、有对比。
+
+第二，关注研磨度。如果咖啡又苦又涩，可能是萃取过度；如果味道很空、偏酸、没层次，可能是萃取不足。研磨度通常比换一堆工具更关键。
+
+第三，控制水温和时间。不同豆子会有差异，但新手可以先把变量减少：水温、注水节奏、总时间尽量稳定。这样你才知道下一次应该调整哪里。
+
+第四，器具够用就好。滤杯、滤纸、手冲壶、电子秤、杯子，已经能完成很好的入门练习。尤其电子秤，能帮你把“凭感觉”变成可复盘。
+
+${focus}
+
+居家咖啡最重要的不是显得专业，而是每天都能轻松复现一杯自己喜欢的味道。
+
+先稳定，再升级。这样比一开始乱买更省钱，也更容易喝明白。`,
+        tags: '#手冲咖啡 #咖啡新手 #居家咖啡 #咖啡器具 #咖啡入门 #咖啡好物 #手冲技巧 #生活方式 #春酱安利',
+        image: `真实手机摄影风格，小红书4:5竖图。主题：${topic}。家里窗边咖啡角，桌上有手冲壶、滤杯、滤纸、电子秤、咖啡豆、分享壶和杯子，像实用咖啡教程配图。自然光，真实桌面纹理，生活化。不要文字，不要品牌logo，不要咖啡馆广告感，不要3D渲染，不要假手。`
+      };
+    }
+
+    function bookCopy(topic, angle) {
+      const focus = angle ? `这本书可以从这个角度推荐：${angle}。` : '这本书适合推荐给想做长期项目、建立稳定输出节奏的人。';
+      return {
+        titles: [`读完《${topic}》，我最想记住这几点`, `如果你最近很浮躁，可以看看《${topic}》`, `《${topic}》适合这样读`],
+        body: `今天推荐《${topic}》。
+
+推荐一本书，不一定要把它讲得很宏大，最重要的是说清楚：它能帮你解决什么问题。
+
+这本书适合在三个场景里读。
+
+第一，你最近想开始一个长期计划，但总是断断续续。
+
+第二，你知道自己要改变，但不知道从哪一步开始。
+
+第三，你不想只听大道理，更想找到能马上执行的小方法。
+
+${focus}
+
+读这本书的时候，可以重点看三类内容：
+
+第一，作者怎么定义问题。一本真正有用的书，通常不是只给答案，而是先帮你把问题看清楚。
+
+第二，里面有没有可重复的方法。如果一个观点只能让你激动一天，它的价值有限。真正值得记下来的，是那些明天、下周、下个月还能继续用的方法。
+
+第三，它能不能改变你的日常动作。比如让你重新安排时间、重新设计环境、重新理解坚持，或者重新看待自己的注意力。
+
+我推荐《${topic}》，不是因为它一定适合所有人，而是因为它很适合拿来做一次“自我系统升级”。
+
+读完不用急着变得很厉害。先从记住一句话、改掉一个小习惯、开始一个小动作就够了。`,
+        tags: '#读书推荐 #书单 #阅读笔记 #自我成长 #长期主义 #个人成长 #好书推荐 #读书分享 #每日书单',
+        image: `真实手机摄影风格，小红书4:5竖图。主题：推荐书《${topic}》。真实书桌，桌上有一本书、笔记本、便签、咖啡或茶，窗边自然光，安静阅读氛围。不要出现可读书名文字，避免版权封面复刻，不要品牌logo，不要假塑料质感，不要3D渲染。`
+      };
+    }
+
+    function resultFor(mode, topic, angle) {
+      if (mode === 'bike') return bikeCopy(topic, angle);
+      if (mode === 'coffee') return coffeeCopy(topic, angle);
+      return bookCopy(topic, angle);
+    }
+
+    function copyText(text, button) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = button.textContent;
+        button.textContent = '已复制';
+        button.classList.add('done');
+        setTimeout(() => {
+          button.textContent = old;
+          button.classList.remove('done');
+        }, 1100);
+      }).catch(() => {
+        window.prompt('复制失败，请手动复制：', text);
+      });
+    }
+
+    function section(title, id, html, raw) {
+      return `<section class="card">
+        <div class="section-head">
+          <h2>${title}</h2>
+          <button class="copy-btn" data-result="${id}">复制</button>
+        </div>
+        <div class="content" id="${id}">${html}</div>
+      </section>`;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    function generate() {
+      const fallback = state.mode === 'book' ? '原子习惯' : state.mode === 'coffee' ? '手冲咖啡新手入门' : '通勤自行车怎么配';
+      const topic = clean(topicInput.value, fallback);
+      const angle = angleInput.value.trim();
+      const result = resultFor(state.mode, topic, angle);
+      const titlesText = result.titles.join('\n');
+      const titlesHtml = `<ol class="titles">${result.titles.map((title) => `<li>${escapeHtml(title)}</li>`).join('')}</ol>`;
+
+      output.className = '';
+      output.innerHTML =
+        section('标题', 'out-titles', titlesHtml, titlesText) +
+        section('正文', 'out-body', escapeHtml(result.body), result.body) +
+        section('话题', 'out-tags', `<span class="tags">${escapeHtml(result.tags)}</span>`, result.tags) +
+        `<section class="card">
+          <div class="section-head">
+            <h2>真实图片提示词</h2>
+            <button class="copy-btn" data-result="out-image">复制</button>
+          </div>
+          <div class="image-box">
+            <strong>用于生成真实感图片</strong>
+            <div class="content" id="out-image">${escapeHtml(result.image)}</div>
+          </div>
+          <p class="hint">当前版本可离线生成文案和图片提示词。真正“点一下直接出图”需要接入图片生成 API 或云端后端。</p>
+        </section>`;
+
+      output.querySelectorAll('[data-result]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const target = document.getElementById(button.dataset.result);
+          const text = target.id === 'out-titles' ? titlesText : target.textContent.trim();
+          copyText(text, button);
+        });
+      });
+      saveDraft();
+    }
+
+    function saveDraft() {
+      localStorage.setItem('chunjiang-generator', JSON.stringify({
+        mode: state.mode,
+        topic: topicInput.value,
+        angle: angleInput.value
+      }));
+    }
+
+    function loadDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem('chunjiang-generator'));
+        if (!draft) return;
+        state.mode = draft.mode || state.mode;
+        topicInput.value = draft.topic || topicInput.value;
+        angleInput.value = draft.angle || '';
+        modeButtons.forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
+      } catch {}
+    }
+
+    topicInput.addEventListener('input', saveDraft);
+    angleInput.addEventListener('input', saveDraft);
+    document.getElementById('generate-btn').addEventListener('click', generate);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    loadDraft();
+    generate();
+  </script>
+</body>
+</html>
